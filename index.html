@@ -435,5 +435,24 @@
 
 
 
+<script>
+// Preserva somente as UTMs de campanha nos links do checkout da Kiwify.
+(() => {
+  const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  const incoming = new URLSearchParams(window.location.search);
+  const params = keys.flatMap(key => {
+    const value = incoming.get(key);
+    return value !== null && value !== '' ? [[key, value]] : [];
+  });
+  if (!params.length) return;
+
+  for (const link of document.querySelectorAll('a[href]')) {
+    const checkout = new URL(link.href);
+    if (checkout.origin !== 'https://pay.kiwify.com.br' || checkout.pathname !== '/k4vslUi') continue;
+    for (const [key, value] of params) checkout.searchParams.set(key, value);
+    link.href = checkout.href;
+  }
+})();
+</script>
 </body>
 </html>
